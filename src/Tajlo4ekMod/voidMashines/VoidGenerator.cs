@@ -18,14 +18,12 @@ namespace Tajlo4ekMod.voidMashines
 
         readonly LayoutEntityProto proto;
         ProductQuantity generateProd;
-        EntityContext context;
 
 
         public VoidGenerator(EntityId id, LayoutEntityProto proto, TileTransform transform, EntityContext context)
             : base(id, proto, transform, context)
         {
             this.proto = proto;
-            this.context = context;
             generateProd = ProductQuantity.None;
         }
 
@@ -56,6 +54,12 @@ namespace Tajlo4ekMod.voidMashines
             if (generateProd != ProductQuantity.None)
             {
                 SendToOuputPort(generateProd);
+
+                var stat = base.Context.ProductsManager.GetStatsFor(generateProd.Product);
+                if (stat != null && stat.GlobalQuantity < 10000.Quantity())
+                {
+                    base.Context.ProductsManager.ProductCreated(generateProd.Product, 10000.Quantity(), CreateReason.Cheated);
+                }
             }
         }
 
@@ -65,7 +69,6 @@ namespace Tajlo4ekMod.voidMashines
             {
                 port.SendAsMuchAs(quantity);
             }
-
         }
 
         public static void Serialize(VoidGenerator value, BlobWriter writer)
@@ -110,7 +113,7 @@ namespace Tajlo4ekMod.voidMashines
             if (strId.HasValue)
             {
                 var id = new ID(strId.Value);
-                var proto = context.ProtosDb.Get<ProductProto>(id);
+                var proto = base.Context.ProtosDb.Get<ProductProto>(id);
                 if (proto.HasValue)
                 {
                     SetProduct(proto.Value);
