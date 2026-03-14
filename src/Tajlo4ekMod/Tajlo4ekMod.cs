@@ -1,5 +1,6 @@
 ﻿using Mafi;
 using Mafi.Base;
+using Mafi.Collections;
 using Mafi.Core;
 using Mafi.Core.Game;
 using Mafi.Core.Mods;
@@ -15,16 +16,18 @@ public sealed class Tajlo4ekMod : IMod
 {
     public bool IsUiOnly = false;
 
-    public string Name => "TAJLO4EK mod";
-
-    public int Version => 2;
-
     bool IMod.IsUiOnly => false;
 
     Option<IConfig> IMod.ModConfig => Option<IConfig>.None;
 
-    public Tajlo4ekMod(CoreMod coreMod, BaseMod baseMod)
+    public ModManifest Manifest => _manifest;
+    private readonly ModManifest _manifest;
+
+    public ModJsonConfig JsonConfig => new(this);
+
+    public Tajlo4ekMod(ModManifest Manifest)
     {
+        this._manifest = Manifest;
     }
 
     public void RegisterDependencies(DependencyResolverBuilder depBuilder, ProtosDb protosDb, bool gameWasLoaded)
@@ -46,6 +49,16 @@ public sealed class Tajlo4ekMod : IMod
         registrator.RegisterData<VoidGeneratorRegistrator>();
         registrator.RegisterData<TrainRegistrator>();
         registrator.RegisterData<FastStacker>();
+
+    }
+
+    public void MigrateJsonConfig(VersionSlim savedVersion, Dict<string, object> savedValues)
+    {
+
+    }
+
+    public void Dispose()
+    {
 
     }
 
