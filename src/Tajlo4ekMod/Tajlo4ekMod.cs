@@ -2,6 +2,7 @@
 using Mafi.Base;
 using Mafi.Collections;
 using Mafi.Core;
+using Mafi.Core.Factory.Machines;
 using Mafi.Core.Game;
 using Mafi.Core.Mods;
 using Mafi.Core.Prototypes;
@@ -48,8 +49,22 @@ public sealed class Tajlo4ekMod : IMod
 
         registrator.RegisterData<VoidGeneratorRegistrator>();
         registrator.RegisterData<TrainRegistrator>();
-        registrator.RegisterData<FastStacker>();
+        registrator.RegisterData<FastStacker>();        
 
+        if (registrator.PrototypesDb.TryGetProto(Ids.Machines.AssemblyElectrifiedT2, out MachineProto obj))
+        {
+            Logger.Log("proto find");
+            registrator.RecipeProtoBuilder
+            .Start(recipeId: Ids.Recipes.CreateId(""))
+            .AddInput(200, Ids.Products.Graphite)
+            .AddOutput(2, Ids.Products.Graphite)
+            .BuildAndAdd()
+            .BindTo(obj, 20.Seconds());
+        }
+        else
+        {
+            Logger.Log("fail find proto");
+        }
     }
 
     public void MigrateJsonConfig(VersionSlim savedVersion, Dict<string, object> savedValues)

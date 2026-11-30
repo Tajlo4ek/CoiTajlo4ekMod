@@ -58,7 +58,7 @@ namespace Tajlo4ekMod.voidMashines
                 var stat = base.Context.ProductsManager.GetStatsFor(generateProd.Product);
                 if (stat != null && stat.GlobalQuantity < 10000.Quantity())
                 {
-                    base.Context.ProductsManager.ProductCreated(generateProd.Product, 10000.Quantity(), CreateReason.Cheated);
+                    base.Context.ProductsManager.ProductCreated(proto, generateProd.Product, 10000.Quantity(), CreateReason.Cheated);
                 }
             }
         }
